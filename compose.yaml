@@ -1,13 +1,18 @@
-# https://docs.ollama.com/docker
+# llama.cpp server: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
+# Docker images:    https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
+# Embedding model:  https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF
 services:
-  ollama:
-    image: ollama/ollama:${OLLAMA_TAG:-latest}
-    container_name: ollama
+  embeddings:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: llama-embeddings
     restart: unless-stopped
     ports:
-      - "127.0.0.1:11434:11434"
+      - "127.0.0.1:8081:8080"
     volumes:
-      - ollama:/root/.ollama
-
-volumes:
-  ollama:
+      - ./models:/models
+    environment:
+      LLAMA_ARG_HF_REPO: nomic-ai/nomic-embed-text-v1.5-GGUF:Q8_0
+      LLAMA_CACHE: /models
+      LLAMA_ARG_EMBEDDINGS: 1
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_PORT: 8080
