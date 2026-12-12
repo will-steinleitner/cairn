@@ -20,6 +20,10 @@ build-server: ## Build server application
 	mkdir -p $(BINARY_DIR)
 	$(GOCMD) build -o $(BINARY_DIR)/server ./cmd/server/
 
+.PHONY: test-integration
+test-integration: ## Run all integration tests
+	$(GOCMD) test -count=1 $(INTEGRATION_PACKAGE) -coverpkg=./... -coverprofile=coverage-integration.out
+
 .PHONY: help
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
