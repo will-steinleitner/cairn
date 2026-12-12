@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"os"
 	"os/signal"
 	"syscall"
@@ -19,17 +18,15 @@ import (
 )
 
 const (
-	addr         = "127.0.0.1:8090"
-	embeddingURL = "http://127.0.0.1:8081"
+	addr = "127.0.0.1:8090"
 )
 
 func run(ctx context.Context, logger *slog.Logger) error {
-	base, err := url.Parse(embeddingURL)
+	client, err := openai.NewClient()
 	if err != nil {
-		return fmt.Errorf("parse embedding url: %w", err)
+		return fmt.Errorf("new embedding client: %w", err)
 	}
 
-	client := openai.NewClient(base, &http.Client{Timeout: 30 * time.Second})
 	embeddingService := embeddingApp.NewEmbeddingService(client)
 
 	rootMux := http.NewServeMux()

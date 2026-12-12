@@ -12,6 +12,11 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"time"
+)
+
+const (
+	embeddingURL = "http://127.0.0.1:8081"
 )
 
 type Client struct {
@@ -19,11 +24,16 @@ type Client struct {
 	http *http.Client
 }
 
-func NewClient(base *url.URL, http *http.Client) *Client {
+func NewClient() (*Client, error) {
+	base, err := url.Parse(embeddingURL)
+	if err != nil {
+		return nil, fmt.Errorf("parse embedding url: %w", err)
+	}
+
 	return &Client{
 		base: base,
-		http: http,
-	}
+		http: &http.Client{Timeout: 30 * time.Second},
+	}, nil
 }
 
 // Embed returns the embedding vector for the given text.
