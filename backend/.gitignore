@@ -1,4 +1,5 @@
 # Build artifacts
 coverage.out
+coverage-integration.out
 
 bin/
