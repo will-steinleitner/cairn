@@ -13,7 +13,9 @@ type EmbeddingService struct {
 }
 
 func NewEmbeddingService(client *openai.Client) *EmbeddingService {
-	return &EmbeddingService{client: client}
+	return &EmbeddingService{
+		client: client,
+	}
 }
 
 const (
