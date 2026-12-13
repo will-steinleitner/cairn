@@ -24,7 +24,10 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version-file: "backend/go.mod"
-          cache-dependency-path: "backend/go.mod"
+          cache-dependency-path: "backend/go.sum"
+
+      - name: Verify Go modules
+        run: go mod tidy && git diff --exit-code -- go.mod go.sum
 
       - name: Build
         run: make build
