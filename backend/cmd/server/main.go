@@ -12,6 +12,10 @@ import (
 	"syscall"
 	"time"
 
+	documentApp "github.com/will-steinleitner/cairn/backend/internal/document/application"
+	documentHttp "github.com/will-steinleitner/cairn/backend/internal/document/http"
+	documentMem "github.com/will-steinleitner/cairn/backend/internal/document/repository/memory"
+
 	embeddingApp "github.com/will-steinleitner/cairn/backend/internal/embedding/application"
 	embeddingHttp "github.com/will-steinleitner/cairn/backend/internal/embedding/http"
 	"github.com/will-steinleitner/cairn/backend/internal/embedding/openai"
@@ -28,11 +32,13 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	}
 
 	embeddingService := embeddingApp.NewEmbeddingService(client)
+	documentService := documentApp.NewDocumentService(documentMem.NewRepository(), embeddingService)
 
 	rootMux := http.NewServeMux()
 
 	apiMux := http.NewServeMux()
 	embeddingHttp.AddEmbeddingRoute(apiMux, logger, embeddingService)
+	documentHttp.AddDocumentRoute(apiMux, logger, documentService)
 	rootMux.Handle("/api/", http.StripPrefix("/api", apiMux))
 
 	rootMux.Handle("GET /{$}", http.RedirectHandler("/app/", http.StatusFound))
