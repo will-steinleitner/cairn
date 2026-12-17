@@ -4,13 +4,17 @@ package application
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/will-steinleitner/cairn/backend/internal/document/domain"
 )
 
+const searchLimit = 5
+
 type Embedder interface {
 	Document(ctx context.Context, text string) ([]float32, error)
+	Query(ctx context.Context, text string) ([]float32, error)
 }
 
 type DocumentService struct {
@@ -48,4 +52,29 @@ func (s *DocumentService) Create(ctx context.Context, text string) (domain.Docum
 	}
 
 	return doc, nil
+}
+
+// Search returns the documents that are most similar to query,
+// sorted by score from highest to lowest.
+//
+// It returns domain.ErrEmptyQuery if query has no text.
+func (s *DocumentService) Search(ctx context.Context, query string) ([]domain.SearchResult, error) {
+	if strings.TrimSpace(query) == "" {
+		return nil, domain.ErrEmptyQuery
+	}
+
+	embedding, err := s.embedder.Query(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("embed query: %w", err)
+	}
+
+	results, err := s.repo.Search(ctx, domain.SearchOptions{
+		Embedding: embedding,
+		Limit:     searchLimit,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("search documents: %w", err)
+	}
+
+	return results, nil
 }
